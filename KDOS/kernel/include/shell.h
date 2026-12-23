@@ -23,6 +23,8 @@ typedef struct {
 
 } command;
 
+extern int argc;
+extern char* argv[];
 extern const command shellCommands[];
 
 #endif // ifdef SHELL_H

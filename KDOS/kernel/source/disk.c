@@ -2,11 +2,17 @@
 #include "memory.h"
 #include "console-io.h"
 #include "bool.h"
+#include "shell.h"
+#include "program.h"
 
 #define ROOT_DIRECTORY_SECTOR 33
 #define MAX_NESTED_DIRECTORY 16
 
-uint8_t huge *fileMemory = SOA(0x2000, 0x0000);
+extern uint8_t version_major;
+extern uint8_t version_minor;
+extern uint8_t version_patch;
+
+uint8_t huge *fileMemory = SOA(0x2000, 0x0000, uint8_t far*);
 uint8_t sectorBuffer[512 * SECTOR_BUFFER_SIZE] = { 0 };
 directory currentDirectory;
 diskAddressPacket kernelSectorBufferInformation;
@@ -26,8 +32,7 @@ diskAddressPacket kernelSectorBufferInformation = {
     0x10,
     0x00,
     SECTOR_BUFFER_SIZE,
-    (uint16_t)&sectorBuffer,
-    0x1000,
+    0x00000000,
     0x00000000
 
 };
@@ -86,6 +91,25 @@ void loadDirectory(uint32_t LBA) {
 
 }
 
+void loadProgram() {
+
+    uint32_t (far* functionPointer)(void) = (uint32_t (far*)(void))fileMemory;
+    uint32_t address = functionPointer();
+    // programHeader far* data = (programHeader far*)address;
+
+    // if (version_major < data->version_major || version_minor < data->version_minor) {
+
+    //     printString("This program is for a newer version of KDOS, aborting.");
+    //     return;
+
+    // }
+
+    int (far* mainFunction)(int, char*[]) = (int (far*)(int, char*[]))address;
+    int a = mainFunction(argc, argv);
+    return;
+
+}
+
 static void createFilePath() {
 
     char* directoryName;
@@ -133,6 +157,7 @@ void outputFilepath() {
 
 void initRoot() {
 
+    kernelSectorBufferInformation.bufferAddress = SOA(0x1000, (uint16_t)&sectorBuffer, uint32_t);
     currentDrive = driveSymbols[2];
     initDrives();
     loadDirectory(ROOT_DIRECTORY_SECTOR);
@@ -145,14 +170,6 @@ uint8_t getHardDriveCount() {
     
     __asm {
 
-        push ax
-        push bx
-        push cx
-        push dx
-        push es
-        push si
-        push di
-
         mov dl, 0x80
         mov ah, 0x08
         xor di, di
@@ -162,11 +179,6 @@ uint8_t getHardDriveCount() {
         mov res, dl
 
         .doesnt_exist:
-        pop es
-        pop dx
-        pop cx
-        pop bx
-        pop ax
 
     }
 
@@ -231,6 +243,11 @@ bool openFile(char* fileName, fileType type) {
                     
                     case (folder):
                         loadDirectory(currentDirectory.entries[i].diskSector);
+                        break;
+
+                    case (program):
+                        loadFile(currentDirectory.entries[i].diskSector);
+                        loadProgram();
                         break;
 
                 }

@@ -14,6 +14,14 @@ const char* testFile = "build/test.txt";
 
 #pragma pack(push, 1)	
 
+typedef enum {
+
+	file = 0,
+	folder = 1,
+	program = 2
+
+} fileType;
+
 typedef struct {
 
 	char fileName[8];
@@ -104,7 +112,7 @@ uint32_t findFreeSector() {
 
 };
 
-void addFile(uint32_t parent, const char* filepath, const char* name) {
+void addFile(uint32_t parent, const char* filepath, const char* name, fileType type) {
 
 	fclose(fileptr);
 	fopen_s(&fileptr, filepath, "rb");
@@ -114,6 +122,9 @@ void addFile(uint32_t parent, const char* filepath, const char* name) {
 
 	size_t fileSize = getFileSize(fileptr);
 	size_t chunksRequired = (size_t)ceil(fileSize / (512 - (sizeof(fileHeader) + sizeof(fileFooter))));
+
+	if (chunksRequired == 0)
+		chunksRequired++;
 
 	fileChunk* fileChunks = (fileChunk*)malloc(chunksRequired * sizeof(fileChunk));
 
@@ -187,7 +198,7 @@ void addFile(uint32_t parent, const char* filepath, const char* name) {
 
 	newFile.diskSector = nextFileSectorBuffer[0];
 	strcpy_s(newFile.fileName, sizeof(newFile.fileName), name);
-	newFile.fileSizeAndFlags = 0 << 30;
+	newFile.fileSizeAndFlags = type << 30;
 	newFile.fileSizeAndFlags |= fileSize;
 
 	fseek(fileptr, parent * 512, SEEK_SET);
@@ -353,7 +364,8 @@ int main() {
 	addFolder(33, "bin");
 	addFolder(33, "user");
 	addFolder(33, "sys");
-	addFile(33, testFile, "hl2");
+	addFile(33, testFile, "hl2", file);
+	addFile(33, "build/one.bin", "one", program);
 
 	return EXIT_SUCCESS;	
 

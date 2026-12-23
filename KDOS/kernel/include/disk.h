@@ -15,7 +15,7 @@ typedef enum {
 
 	file 		= 0,
 	folder 		= 1,
-	executable 	= 2
+	program 	= 2
 
 } fileType;
 
@@ -89,8 +89,7 @@ typedef struct {
 	uint8_t sizeOfPacket;
 	uint8_t reserved;
 	uint16_t numberOfSectorsToTransfer;
-	uint16_t bufferOffset;
-	uint16_t segmentOffset;
+	uint32_t bufferAddress;
 	uint64_t logicalBaseAddress;
 
 } diskAddressPacket;

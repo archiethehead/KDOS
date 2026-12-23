@@ -42,13 +42,17 @@ if not exist build\ (
 
 nasm -f bin ./KDOS/boot.asm -o ./build/boot.bin || goto :exit
 nasm -f obj ./KDOS/kernel/kernel-entry.asm -o ./build/kernel-entry.obj || goto :exit
-wcl -q -za99 -c -0 -i=./KDOS/kernel/include -i=./KDOS/kernel/assets -d0 -ms -s -wx -zl ./KDOS/kernel/utils/arg.c ./KDOS/kernel/utils/time.c ./KDOS/kernel/utils/video.c ./KDOS/kernel/utils/console-io.c ./KDOS/kernel/utils/disk.c ./KDOS/kernel/utils/memory.c ./KDOS/kernel/utils/shell.c ./KDOS/kernel/kernel.c -fo=./build/|| goto :exit
+wcl -q -za99 -c -0 -r -i=./KDOS/common -i=./KDOS/kernel/include -i=./KDOS/kernel/assets -d0 -ms -s -wx -zl ./KDOS/kernel/source/arg.c ./KDOS/kernel/source/time.c ./KDOS/kernel/source/video.c ./KDOS/kernel/source/console-io.c ./KDOS/kernel/source/disk.c ./KDOS/kernel/source/memory.c ./KDOS/kernel/source/shell.c ./KDOS/kernel/kernel.c -fo=./build/|| goto :exit
 wlink DISABLE 1014 OPTION QUIET FILE ./build/kernel-entry.obj,./build/arg.obj,./build/time.obj,./build/video.obj,./build/disk.obj,./build/memory.obj,./build/console-io.obj,./build/shell.obj,./build/kernel.obj library 'C:\Program Files\WATCOM\lib286\dos\clibs.lib' FORMAT RAW BIN NAME ./build/kernel.bin OPTION NODEFAULTLIBS, START=_cstart_ || goto :exit
+
+wcc -q -za99 -0 -r -i=./KDOS/common -i=./KDOS/kernel/include -i=./KDOS/kernel/assets -d0 -ml -s -wx -zl ./KDOS/programs/one.c -fo=./build/one.obj|| goto :exit
+wlink OPTION VERBOSE DISABLE 1014 OPTION QUIET FILE ./build/one.obj library 'C:\Program Files\WATCOM\lib286\dos\clibs.lib' FORMAT RAW BIN NAME ./build/one.bin OPTION NODEFAULTLIBS, START=init_ || goto :exit
+
 "Build Tool" || goto :exit
 
 if "%NORUN%"=="false" (
 
-    qemu-system-x86_64 -full-screen -icount shift=10,sleep=on,align=on -rtc clock=vm -boot c -drive file=build/KDOS.img,format=raw
+    qemu-system-x86_64 -d int,cpu_reset -D qemu.log -boot c -drive file=build/KDOS.img,format=raw
 
 )
 

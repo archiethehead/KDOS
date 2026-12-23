@@ -7,11 +7,6 @@ void clrscr() {
 
     __asm {
 
-        push es
-        push cx
-        push di
-        push ax
-
         mov ax, 0x0B800
         mov es, ax
         xor di, di
@@ -27,11 +22,6 @@ void clrscr() {
         mov dh, 0x00
         mov dl, 0x00
         int 0x10
-
-        pop ax
-        pop di
-        pop cx
-        pop es
 
     }
 

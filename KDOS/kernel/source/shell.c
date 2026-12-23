@@ -14,7 +14,7 @@ extern uint8_t version_patch;
 extern char version_name[];
 
 char* argv[MAX_ARGS];
-uint8_t argc = 0;
+int argc = 0;
 bool verbose = false;
 
 const command shellCommands[] = {
@@ -37,7 +37,7 @@ void printFunc(command Command) {
     char* gap = "          ";
     uint16_t len = 8 - strlen(Command.name);
     gap[len] = '\0';
-
+    
     printString(Command.name);
     printString(gap);
     printString(Command.description);
@@ -58,13 +58,10 @@ void help() {
         if (argc == 1)
             printFunc(shellCommands[i]);
 
-        else {
-
+        else
             for (int j = 1; j < argc; j++)
                 if (strequal(argv[j], shellCommands[i].name))
                     printFunc(shellCommands[i]);
-
-        }
 
     }
 
@@ -207,8 +204,10 @@ void dir() {
 
             break;
 
-        case (executable):
+        case (program):
 
+            printString(gap);
+            printString("<PROGRAM>");
             programs++;
             break;
 
@@ -400,6 +399,9 @@ void executeCommand(char* userInput) {
         }
 
     }
+
+    if (openFile(userInput, program))
+        return;
 
     printString(userInput);
     printString(" is not a recognised command\n");

@@ -6,7 +6,8 @@
             "intelliSenseMode": "windows-gcc-x86",
             "includePath": [
                 "./KDOS/kernel/include",
-                "./KDOS/kernel/assets"
+                "./KDOS/kernel/assets",
+                "./KDOS/common"
             ],
             "defines": [
                 "_DEBUG",
@@ -14,7 +15,8 @@
                 "__WATCOMC__=1300",
                 "__I86__",
                 "far=",
-                "huge="
+                "huge=",
+                "near="
             ],
             "cStandard": "c99"
         }

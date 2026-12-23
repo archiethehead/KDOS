@@ -1,7 +1,7 @@
 #include "video.h"
 #include "math.h"
 
-uint8_t far *VGAMemory = SOA(0xA000, 0x0000);
+uint8_t far *VGAMemory = SOA(0xA000, 0x0000, uint8_t far*);
 videoMode currentVideoMode = text;
 
 void setVideoMode(videoMode mode) {

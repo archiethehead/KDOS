@@ -11,10 +11,17 @@ extern kernelMain_
 section .text
 _cstart_:
 
+    cli
+
     mov ax, cs
     mov ds, ax
     mov es, ax
     xor bp, bp
+
+    mov ax, 0x1000
+    mov ss, ax
+
+    sti
 
     jmp kernelMain_
     jmp $
